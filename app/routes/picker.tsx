@@ -3,8 +3,10 @@
 
 import { Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/picker";
+import { getUser } from "~/auth.server";
 import { loadGames } from "~/db.server";
 import { usePicker } from "~/hooks/usePicker";
+import PrivateGate from "~/components/PrivateGate";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -14,22 +16,39 @@ export function meta({}: Route.MetaArgs) {
       content:
         "Слепой пикер: случайный выбор версии «Манчкина» с помощью колеса — крути и играй.",
     },
+    { name: "robots", content: "noindex" },
   ];
 }
 
 // цвета секторов колеса — палитра тематик
 const COLORS = ["#D9A441", "#9C4A4A", "#B85C38", "#6E8A5A", "#4A7E8C", "#8A7355"];
 
-// версии для колеса приходят из базы (Supabase или локальный резерв)
-export async function loader({}: Route.LoaderArgs) {
-  return { games: await loadGames() };
+// колесо доступно только авторизованному пользователю
+export async function loader({ request }: Route.LoaderArgs) {
+  const user = await getUser(request);
+  if (!user) {
+    return {
+      user: null,
+      games: [] as Awaited<ReturnType<typeof loadGames>>,
+    };
+  }
+  return { user, games: await loadGames() };
 }
 
 export default function Picker() {
-  const { games } = useLoaderData<typeof loader>();
+  const { user, games } = useLoaderData<typeof loader>();
 
   // вся логика колеса живёт в хуке
   const { rotation, spinning, result, resultIdx, spin } = usePicker(games);
+
+  if (!user) {
+    return (
+      <PrivateGate
+        what="Слепой пикер"
+        description="Случайный выбор версии «Манчкина» с помощью колеса доступен авторизованным игрокам. Войдите или создайте аккаунт, чтобы крутить колесо."
+      />
+    );
+  }
 
   // сектора колеса рисуем через conic-gradient
   const gradient = `conic-gradient(${COLORS.map((c, i) => {
@@ -97,22 +116,26 @@ export default function Picker() {
 
       {/* результат розыгрыша */}
       {result ? (
-        <div className="card max-w-xl mx-auto mt-8 p-5 flex items-center gap-4 text-left">
-          <img src={result.photo} alt={result.name} className="w-20 h-20 object-contain" />
-          <div className="flex-1">
-            <p className="text-xs text-muted">Вам выпало:</p>
-            <h2 className="text-lg font-bold">{result.name}</h2>
-            <p className="text-xs text-muted mt-0.5">
+        <div className="card max-w-[700px] mx-auto mt-8 p-6 sm:p-7 flex items-center gap-6 text-left">
+          <img
+            src={result.photo}
+            alt={result.name}
+            className="w-28 h-28 object-contain shrink-0"
+          />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm text-muted">Вам выпало:</p>
+            <h2 className="text-2xl font-bold leading-snug mt-0.5">{result.name}</h2>
+            <p className="text-sm text-muted mt-1">
               {result.players} · {result.time} · сложность: {result.difficulty}
             </p>
           </div>
-          <div className="flex flex-col gap-2">
-            <button onClick={spin} className="btn-hard bg-white px-4 h-9 text-xs">
+          <div className="flex flex-col gap-2.5 shrink-0">
+            <button onClick={spin} className="btn-hard bg-white px-5 h-11 text-sm">
               Ещё раз
             </button>
             <Link
               to={`/catalog/${result.slug}`}
-              className="btn-hard bg-accent px-4 h-9 text-xs"
+              className="btn-hard bg-accent px-5 h-11 text-sm"
             >
               Играть!
             </Link>

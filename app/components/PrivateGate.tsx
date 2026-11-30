@@ -3,7 +3,13 @@
 
 import { Link } from "react-router";
 
-export default function PrivateGate({ what }: { what: string }) {
+export default function PrivateGate({
+  what,
+  description = "Эти данные хранятся в вашем аккаунте: у каждого пользователя свои коллекция и друзья. Войдите или создайте аккаунт — и они появятся.",
+}: {
+  what: string;
+  description?: string;
+}) {
   return (
     <div className="container mx-auto px-4 py-16 max-w-lg">
       <div className="card p-10 text-center">
@@ -11,10 +17,7 @@ export default function PrivateGate({ what }: { what: string }) {
           ?
         </span>
         <h1 className="text-2xl font-black mt-5">{what} — после входа</h1>
-        <p className="text-muted mt-2">
-          Эти данные хранятся в вашем аккаунте: у каждого пользователя свои
-          коллекция и друзья. Войдите или создайте аккаунт — и они появятся.
-        </p>
+        <p className="text-muted mt-2">{description}</p>
         <div className="flex justify-center gap-3 mt-6">
           <Link to="/login" className="btn-hard bg-accent px-6 h-11 text-sm">
             Войти
