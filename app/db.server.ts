@@ -1,4 +1,3 @@
-// Серверный доступ к данным приложения.
 import type {
   GameVersion,
   Review,
@@ -61,7 +60,6 @@ function toGameVersion(row: VersionRow, tags: string[]): GameVersion {
     ratingsCount: row.ratings_count,
     description: row.description,
     box: row.box_contents ?? [],
-
     photo: row.photo_path?.startsWith("http") ? row.photo_path : boxes[row.slug],
   };
 }
@@ -70,7 +68,6 @@ function one<T>(embedded: T | T[] | null | undefined): T | null {
   if (Array.isArray(embedded)) return embedded[0] ?? null;
   return embedded ?? null;
 }
-
 
 async function withFallback<T>(
   what: string,
@@ -87,6 +84,7 @@ async function withFallback<T>(
     return fallback();
   }
 }
+
 export function loadGames(): Promise<GameVersion[]> {
   return withFallback(
     "не удалось прочитать каталог",
@@ -196,7 +194,6 @@ export function loadFriends(userId: number = 1): Promise<Friend[]> {
   return withFallback(
     "не удалось прочитать друзей",
     async () => {
-
       const { data, error } = await sb()
         .from("friendships")
         .select(
@@ -282,8 +279,6 @@ export function loadFriendCandidates(userId: number): Promise<FriendCandidate[]>
   );
 }
 
-// добавить друга 
-// возвращает текст ошибки или null, если друг добавлен
 export async function addFriend(
   userId: number,
   friendId: number,

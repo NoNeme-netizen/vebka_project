@@ -1,6 +1,3 @@
-// Страница регистрации: никнейм, email и пароль.
-// После успешной регистрации пользователь сразу входит в аккаунт.
-
 import { Form, Link, useActionData } from "react-router";
 import type { Route } from "./+types/signup";
 import Button from "~/components/ui/Button";
@@ -13,23 +10,19 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-// выполняется на сервере при отправке формы (method="post")
 export async function action({ request }: Route.ActionArgs) {
   const form = await request.formData();
   const nickname = String(form.get("nickname") || "").trim();
   const email = String(form.get("email") || "").trim().toLowerCase();
   const password = String(form.get("password") || "");
 
-  // простая проверка полей на сервере
   if (nickname.length < 2) return { error: "Никнейм — минимум 2 символа" };
   if (!email.includes("@")) return { error: "Введите корректный email" };
   if (password.length < 6) return { error: "Пароль — минимум 6 символов" };
 
-  // сохраняем аккаунт (ошибка вернётся, если email уже занят)
   const error = await signupUser(nickname, email, password);
   if (error) return { error };
 
-  // регистрация прошла — сразу входим и возвращаем на главную
   return createUserSession(email, "/");
 }
 
@@ -49,7 +42,6 @@ export default function Signup() {
           </p>
         </div>
 
-        {/* переключатель Вход / Регистрация */}
         <div className="grid grid-cols-2 gap-2 mt-6">
           <Link
             to="/login"

@@ -1,19 +1,3 @@
--- ============================================================
--- «Манчкин-пикер»: схема и данные для Supabase (PostgreSQL)
--- Запуск: Supabase Dashboard -> SQL Editor -> New query -> Run
---
--- Отличия от SQLite-схемы (db/schema.sql), продиктованные
--- потребностями приложения:
---   * game_versions.slug        — понятные адреса страниц (/catalog/pirate);
---   * game_versions.rating и ratings_count — кэш агрегата по отзывам
---     (пересчитывается приложением при добавлении отзыва);
---   * game_versions.box_contents (JSONB) — состав коробки для страницы версии;
---   * users.status_text, users.can_invite — статус присутствия для страницы «Друзья».
--- Доступ из приложения — серверным ключом service_role (RLS обходит),
--- для анонимного чтения включён RLS с политикой SELECT.
--- ============================================================
-
--- ---------- очистка при повторном запуске ----------
 drop table if exists game_invitations cascade;
 drop table if exists friendships cascade;
 drop table if exists collection_items cascade;
@@ -23,7 +7,6 @@ drop table if exists tags cascade;
 drop table if exists game_versions cascade;
 drop table if exists users cascade;
 
--- ---------- таблицы ----------
 create table users (
     id            serial primary key,
     nickname      text    not null unique,
@@ -60,14 +43,12 @@ create table tags (
     name text not null unique
 );
 
--- связь «многие ко многим»: версии <-> теги
 create table version_tags (
     version_id integer not null references game_versions(id) on delete cascade,
     tag_id     integer not null references tags(id) on delete cascade,
     primary key (version_id, tag_id)
 );
 
--- отзывы: оценка по четырём критериям, среднее — в game_versions.rating
 create table reviews (
     id            serial primary key,
     user_id       integer not null references users(id) on delete cascade,
@@ -115,7 +96,6 @@ create table game_invitations (
     sent_at      timestamptz not null default now()
 );
 
--- ---------- RLS: анонимам разрешено только читать ----------
 alter table users            enable row level security;
 alter table game_versions    enable row level security;
 alter table tags             enable row level security;
@@ -134,11 +114,6 @@ create policy "public read collection_items" on collection_items for select usin
 create policy "public read friendships"      on friendships      for select using (true);
 create policy "public read game_invitations" on game_invitations for select using (true);
 
--- ============================================================
--- ДЕМОНСТРАЦИОННЫЕ ДАННЫЕ
--- ============================================================
-
--- пользователи (1 — основной; пароль по умолчанию: munchkin123)
 insert into users (id, nickname, email, password_hash, avatar_color, status_text, can_invite) values
 (1, 'Гаврилов', 'gavrilov@example.com', 'aa4e273b7e82b24c1d74cbe865e30eb37846a74800c75acd89c5187f6f03f16a', '#4066B0', null, false),
 (2, 'Даня К.',   'danya@example.com',   'aa4e273b7e82b24c1d74cbe865e30eb37846a74800c75acd89c5187f6f03f16a', '#4A7E8C', 'онлайн · играет в «Пиратский Манчкин»', false),
@@ -152,7 +127,6 @@ insert into users (id, nickname, email, password_hash, avatar_color, status_text
 (10,'Андрей',    'andrey@example.com',  'aa4e273b7e82b24c1d74cbe865e30eb37846a74800c75acd89c5187f6f03f16a', '#4066B0', null, false);
 select setval('users_id_seq', 10, true);
 
--- версии игры
 insert into game_versions (id, slug, name, theme, players_min, players_max,
                            duration_min, duration_max, difficulty, age_limit,
                            description, photo_path, box_contents, rating, ratings_count) values
@@ -176,14 +150,12 @@ insert into game_versions (id, slug, name, theme, players_min, players_max,
  '/assets/boxes/apoc.png', '["168 карт","жетоны ресурсов","кубик","правила игры"]', 4.0, 63);
 select setval('game_versions_id_seq', 6, true);
 
--- теги
 insert into tags (id, name) values
 (1,'Классика'),(2,'Новичкам'),(3,'10+'),(4,'Кровавый'),(5,'Страшный'),(6,'12+'),
 (7,'Народный'),(8,'Весёлый'),(9,'Чёрный юмор'),(10,'Пираты'),(11,'Авантюрный'),
 (12,'Хардкор'),(13,'Жёсткий'),(14,'14+');
 select setval('tags_id_seq', 14, true);
 
--- связь версий с тегами
 insert into version_tags (version_id, tag_id) values
 (1,1),(1,2),(1,3),
 (2,4),(2,5),(2,6),
@@ -192,7 +164,6 @@ insert into version_tags (version_id, tag_id) values
 (5,10),(5,11),(5,3),
 (6,12),(6,13),(6,14);
 
--- отзывы (одобренные; score = среднее четырёх критериев)
 insert into reviews (user_id, version_id, entertainment, rules_ease, replayability, theme_match, comment, status) values
 (9,  1, 5,5,4,5, 'Первая партия затянулась на четыре часа — спорили до ночи, но все в восторге.', 'одобрен'),
 (10, 1, 4,5,4,4, 'Лучший старт для новичков: правила реально понятны за пять минут.', 'одобрен'),
@@ -206,31 +177,24 @@ insert into reviews (user_id, version_id, entertainment, rules_ease, replayabili
 (4,  5, 4,4,4,4, 'Хорошая смена декораций после классики.', 'одобрен'),
 (7,  6, 4,3,4,4, 'Жёстко и весело, но новичков жалко.', 'одобрен'),
 (2,  6, 4,3,4,4, 'Многовато новых правил, зато втягивает надолго.', 'одобрен'),
--- пара отзывов на модерации (в выдачу не попадают)
 (9,  4, 5,5,5,5, 'Забыла отметить: карты плотные, переживут много вечеров.', 'на модерации'),
 (10, 5, 3,4,3,4, 'Ждал большего от проклятий.', 'на модерации');
 
--- коллекция основного пользователя
 insert into collection_items (user_id, version_id, status, note, rating) values
 (1, 1, 'есть дома', 'коробка новая, ни разу не теряли карты', 5),
 (1, 2, 'есть дома', 'коробка потрёпана, но карты целые', 5),
 (1, 4, 'есть дома', 'не хватает 2 карт из 200', 4),
 (1, 3, 'у друга',   'лежит у Лёши, заберу на следующий игровой вечер', 4);
 
--- дружеские связи основного пользователя
 insert into friendships (user_id, friend_id, status) values
 (1,2,'принята'),(1,3,'принята'),(1,4,'принята'),(1,5,'принята'),(1,6,'принята'),(1,7,'принята'),
 (8,1,'заявка');
 
--- приглашения сыграть
 insert into game_invitations (from_user_id, to_user_id, version_id, status) values
 (3, 1, 2, 'принято'),
 (1, 3, 5, 'отправлено'),
 (8, 1, null, 'отправлено');
 
--- ============================================================
--- проверка: количество строк по таблицам
--- ============================================================
 select 'users' as t, count(*) from users
 union all select 'game_versions', count(*) from game_versions
 union all select 'tags', count(*) from tags

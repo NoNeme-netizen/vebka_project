@@ -1,4 +1,3 @@
-// Страница входа: форма с email и паролем.
 import { Form, Link, useActionData } from "react-router";
 import type { Route } from "./+types/login";
 import Button from "~/components/ui/Button";
@@ -28,7 +27,6 @@ export default function Login() {
   return (
     <div className="container mx-auto px-4 py-12 max-w-md">
       <div className="card p-8">
-        {/* логотип */}
         <div className="text-center">
           <span className="inline-grid place-items-center w-11 h-11 rounded-lg bg-accent border-[2.5px] border-ink -rotate-3 text-xl font-bold shadow-[3px_3px_0_0_#141414]">
             М
@@ -39,7 +37,6 @@ export default function Login() {
           </p>
         </div>
 
-        {/* переключатель Вход / Регистрация */}
         <div className="grid grid-cols-2 gap-2 mt-6">
           <span className="h-10 rounded-lg bg-accent border-2 border-ink text-ink text-sm font-bold grid place-items-center">
             Вход

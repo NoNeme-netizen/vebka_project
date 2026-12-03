@@ -1,4 +1,3 @@
-// Выход из аккаунта: очищает сессию и возвращает на главную.
 import type { Route } from "./+types/logout";
 import { destroyUserSession } from "~/auth.server";
 

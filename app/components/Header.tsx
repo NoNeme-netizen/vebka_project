@@ -1,7 +1,3 @@
-// Шапка приложения: логотип, основное меню и блок профиля.
-// Активный пункт меню подчёркивается (NavLink с функцией className).
-// Если пользователь вошёл — вместо «Гость» видны его ник и кнопка «Выйти».
-
 import { NavLink, Link, Form } from "react-router";
 
 const NAV = [
@@ -12,8 +8,6 @@ const NAV = [
   { to: "/friends", label: "Друзья" },
 ];
 
-// пользователь приходит из корневого загрузчика (app/root.tsx);
-// null — гость
 export default function Header({
   user,
 }: {
@@ -22,7 +16,6 @@ export default function Header({
   return (
     <header className="bg-white border-b-[3px] border-ink sticky top-0 z-10">
       <div className="container mx-auto px-4 h-14 flex items-center gap-8">
-        {/* логотип */}
         <Link to="/" className="flex items-center gap-2.5">
           <span className="w-9 h-9 rounded-md bg-accent border-[2.5px] border-ink -rotate-3 text-lg font-bold grid place-items-center shadow-[3px_3px_0_0_#141414]">
             М
@@ -30,7 +23,6 @@ export default function Header({
           <span className="font-bold text-[15px]">Манчкин-пикер</span>
         </Link>
 
-        {/* главное меню */}
         <nav className="flex items-center gap-6">
           {NAV.map((item) => (
             <NavLink
@@ -50,7 +42,6 @@ export default function Header({
           ))}
         </nav>
 
-        {/* профиль: вошедший пользователь или гость */}
         {user ? (
           <div className="ml-auto flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-full bg-accent border-2 border-ink text-ink text-xs font-bold grid place-items-center">

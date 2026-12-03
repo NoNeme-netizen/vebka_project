@@ -1,4 +1,3 @@
-
 import { Form, Link, useActionData, useLoaderData, useNavigation } from "react-router";
 import type { Route } from "./+types/game";
 import { getUser } from "~/auth.server";
@@ -92,14 +91,12 @@ export default function GamePage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      {/* «хлебные крошки» */}
       <p className="text-xs text-muted">
         <Link to="/catalog" className="hover:underline">Каталог</Link>
         {" → "}{game.name}
       </p>
 
       <div className="flex gap-10 mt-4">
-        {/* левая колонка: фото коробки */}
         <div className="w-[440px] shrink-0">
           <div className="card p-6 grid place-items-center overflow-hidden -rotate-2 hover:rotate-0 transition-transform">
             <img
@@ -112,7 +109,6 @@ export default function GamePage() {
             />
           </div>
 
-          {/* содержимое коробки */}
           <h2 className="font-bold text-sm mt-5">Что в коробке</h2>
           <ul className="mt-2 space-y-1">
             {game.box.map((b) => (
@@ -123,7 +119,6 @@ export default function GamePage() {
           </ul>
         </div>
 
-        {/* правая колонка: информация о версии */}
         <div className="flex-1">
           <h1 className="text-3xl font-bold">{game.name}</h1>
 
@@ -140,7 +135,6 @@ export default function GamePage() {
             <span className="text-muted text-sm ml-2">· {game.ratingsCount} оценок</span>
           </p>
 
-          {/* характеристики */}
           <div className="grid grid-cols-2 gap-3 mt-5">
             {params.map(([label, value]) => (
               <div key={label} className="card !shadow-[4px_4px_0_0_#141414] px-4 py-3">
@@ -152,7 +146,6 @@ export default function GamePage() {
 
           <p className="mt-5 leading-relaxed">{game.description}</p>
 
-          {/* действия */}
           <div className="flex flex-wrap items-center gap-3 mt-6">
             {!signedIn ? (
               <Link to="/login" className="btn-hard bg-accent px-5 h-11 text-sm">
@@ -197,7 +190,6 @@ export default function GamePage() {
             </p>
           )}
 
-          {/* отзывы */}
           <h2 className="font-bold text-sm mt-10">Отзывы игроков</h2>
           <div className="grid grid-cols-2 gap-4 mt-3">
             {reviews.map((r) => (

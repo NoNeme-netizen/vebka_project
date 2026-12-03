@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Form, useActionData, useLoaderData, useNavigation } from "react-router";
 import type { Route } from "./+types/friends";
@@ -75,7 +74,6 @@ export default function Friends() {
         </button>
       </div>
 
-      {/* сообщение после добавления друга */}
       {result && (
         <p
           className={`mt-4 text-sm font-bold ${
@@ -86,7 +84,6 @@ export default function Friends() {
         </p>
       )}
 
-      {/* список игроков, которых можно добавить */}
       {pickerOpen && (
         <section className="card mt-4 p-5">
           <p className="text-[10px] font-bold text-muted">
@@ -131,7 +128,6 @@ export default function Friends() {
       )}
 
       <div className="flex gap-6 mt-6">
-        {/* список друзей */}
         <section className="card flex-1 p-5">
           <p className="text-[10px] font-bold text-muted">МОИ ДРУЗЬЯ · {list.length}</p>
           <ul>
@@ -140,7 +136,6 @@ export default function Friends() {
                 key={f.id}
                 className="flex items-center gap-3 py-3.5 border-b border-line last:border-0"
               >
-                {/* аватарка с инициалами */}
                 <span
                   className="w-11 h-11 rounded-full border-2 border-ink text-white text-xs font-bold grid place-items-center"
                   style={{ backgroundColor: f.color }}
@@ -170,7 +165,6 @@ export default function Friends() {
           </ul>
         </section>
 
-        {/* правая колонка: заявки и приглашение по ссылке */}
         <aside className="w-80 shrink-0 space-y-5">
           <div className="card p-5">
             <p className="text-[10px] font-bold text-muted">ЗАЯВКИ В ДРУЗЬЯ · 1</p>

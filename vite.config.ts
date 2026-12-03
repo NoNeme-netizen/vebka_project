@@ -10,7 +10,6 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   server: {
-    // разрешаем открывать dev-сервер по внешнему адресу (превью в браузере)
     allowedHosts: true,
   },
 });

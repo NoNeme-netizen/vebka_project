@@ -1,12 +1,6 @@
-// Данные о версиях игры (локальный резервный источник данных).
-// Используются, если не заданы переменные окружения Supabase
-// (см. app/db.server.ts). Фото коробок — в app/data/boxes.ts.
-
 import type { GameVersion, Review } from "~/types";
 import { boxes } from "./boxes";
 
-// размеры фотографий коробок: подставляются в атрибуты width/height,
-// чтобы браузер резервировал место под картинку до её загрузки
 export const boxSizes: Record<string, { w: number; h: number }> = {
   orig: { w: 227, h: 340 },
   vamp: { w: 227, h: 340 },
@@ -121,7 +115,6 @@ export const games: GameVersion[] = [
   },
 ];
 
-// Отзывы (имитация таблицы reviews из БД, только одобренные)
 export const reviewsBySlug: Record<string, Review[]> = {
   orig: [
     { id: 1, author: "Катя", score: "5", text: "Первая партия затянулась на четыре часа — спорили до ночи, но все в восторге." },

@@ -1,17 +1,15 @@
 @import "tailwindcss";
 
-/* Палитра «Манчкин-пикер» — стилистика «карточного нео-брутализма»:
-   крафт-бумага, жёлтый акцент, жёсткие тени (как в концепте v3) */
 @theme {
-  --color-paper: #faf3e3; /* фон страницы — крафт-бумага */
-  --color-ink: #141414; /* основной текст и контуры */
-  --color-muted: #6b6455; /* второстепенный текст — тёплый серый */
-  --color-line: #e3d9bf; /* мягкие линии (строки таблиц, разделители) */
-  --color-accent: #ffd23f; /* манчкиновский жёлтый */
-  --color-soft: #f1e6cc; /* крафт-подложка (hover, шапки таблиц) */
-  --color-chip: #ffffff; /* подложка пилюль-тегов */
-  --color-gold: #9a6700; /* звёзды рейтинга (достаточный контраст на белом фоне) */
-  --color-good: #3b9e4f; /* зелёный статус «играли» */
+  --color-paper: #faf3e3;
+  --color-ink: #141414;
+  --color-muted: #6b6455;
+  --color-line: #e3d9bf;
+  --color-accent: #ffd23f;
+  --color-soft: #f1e6cc;
+  --color-chip: #ffffff;
+  --color-gold: #9a6700;
+  --color-good: #3b9e4f;
 }
 
 html,
@@ -20,9 +18,6 @@ body {
   font-family: Arial, ui-sans-serif, system-ui, sans-serif;
 }
 
-/* ===== фирменные элементы стиля ===== */
-
-/* карточка: белая, жирная чёрная рамка, жёсткая сдвинутая тень */
 .card {
   background: #ffffff;
   border: 3px solid #141414;
@@ -30,7 +25,6 @@ body {
   box-shadow: 7px 7px 0 0 #141414;
 }
 
-/* кнопка с «жёсткой» тенью; при нажатии сдвигается в тень */
 .btn-hard {
   display: inline-grid;
   place-items: center;
@@ -55,7 +49,6 @@ body {
   cursor: not-allowed;
 }
 
-/* пилюля-тег: белая капсула с чёрной рамкой */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -70,7 +63,6 @@ body {
   white-space: nowrap;
 }
 
-/* лёгкие наклоны карточек «как карты на столе» (чередование в сетке) */
 .tilt > * {
   transform: rotate(var(--tilt, 0deg));
   transition: transform 0.15s ease;

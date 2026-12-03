@@ -1,7 +1,3 @@
-// Переиспользуемая кнопка с двумя вариантами оформления:
-// primary — жёлтая заливка, secondary — белая с рамкой.
-// Оба варианта — фирменный стиль «жёсткой тени» (app.css, .btn-hard).
-
 import type { ButtonHTMLAttributes } from "react";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

@@ -1,6 +1,3 @@
-// Каталог версий: фильтры по тематике, сложности и времени партии.
-// Фильтрация выполняется на клиенте через хук useState.
-
 import { useState } from "react";
 import { Form, Link, useActionData, useLoaderData, useNavigation } from "react-router";
 import type { Route } from "./+types/catalog";
@@ -24,13 +21,11 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-// «60–90 мин» -> средняя длительность в минутах (для сравнения с фильтром)
 function minutes(time: string): number {
   const nums = time.match(/\d+/g)?.map(Number) ?? [];
   if (nums.length === 0) return 0;
   return nums.length > 1 ? (nums[0] + nums[1]) / 2 : nums[0];
 }
-
 
 const THEMES = ["фэнтези", "вампиры", "народный юмор", "зомби", "пираты", "постапокалипсис"];
 const DIFFS = ["низкая", "средняя", "высокая"] as const;
@@ -40,9 +35,6 @@ const TIMES = [
   { label: "90+ мин", max: 999 },
 ];
 
-// данные каталога приходят из базы (Supabase или локальный резерв);
-// для вошедшего пользователя дополнительно читаем его коллекцию,
-// чтобы на карточках отметить уже добавленные версии
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUser(request);
   const [games, collection] = await Promise.all([
@@ -56,7 +48,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   };
 }
 
-// добавление или удаление версии в коллекцию прямо из каталога
 export async function action({ request }: Route.ActionArgs) {
   const user = await getUser(request);
   if (!user) return { ok: false, error: "Сначала войдите в аккаунт", message: null };
@@ -84,12 +75,10 @@ export default function Catalog() {
   const navigation = useNavigation();
   const adding = navigation.state === "submitting";
 
-  // состояния фильтров
   const [theme, setTheme] = useState<string | null>(null);
   const [diff, setDiff] = useState<string | null>(null);
   const [timeIdx, setTimeIdx] = useState(1);
 
-  // применяем фильтры к списку версий
   const filtered = games.filter((g) => {
     if (theme && g.theme !== theme) return false;
     if (diff && g.difficulty !== diff) return false;
@@ -106,7 +95,6 @@ export default function Catalog() {
         {games.length} версий · все дополнения «Манчкина» в одном месте
       </p>
 
-      {/* сообщение после добавления или удаления из коллекции */}
       {result && (
         <p
           className={`mt-4 text-sm font-bold ${
@@ -118,11 +106,9 @@ export default function Catalog() {
       )}
 
       <div className="flex gap-8 mt-6">
-        {/* панель фильтров */}
         <aside className="card w-72 shrink-0 p-5 self-start">
           <div className="flex items-center justify-between">
             <h2 className="font-bold">Фильтры</h2>
-            {/* сброс возвращает все фильтры к «по умолчанию» */}
             <button
               className="text-xs font-bold underline decoration-2 underline-offset-2"
               onClick={() => { setTheme(null); setDiff(null); setTimeIdx(1); }}
@@ -179,7 +165,6 @@ export default function Catalog() {
           </div>
         </aside>
 
-        {/* сетка карточек */}
         <div className="flex-1 grid grid-cols-3 gap-7 self-start tilt">
           {filtered.length > 0 ? (
             filtered.map((g, i) => (

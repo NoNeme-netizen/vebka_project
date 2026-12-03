@@ -1,6 +1,3 @@
-// Слепой пикер: случайный выбор версии с помощью «колеса».
-// Логика вращения вынесена в кастомный хук usePicker (app/hooks).
-
 import { Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/picker";
 import { getUser } from "~/auth.server";
@@ -20,10 +17,8 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-// цвета секторов колеса — палитра тематик
 const COLORS = ["#D9A441", "#9C4A4A", "#B85C38", "#6E8A5A", "#4A7E8C", "#8A7355"];
 
-// колесо доступно только авторизованному пользователю
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUser(request);
   if (!user) {
@@ -38,7 +33,6 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function Picker() {
   const { user, games } = useLoaderData<typeof loader>();
 
-  // вся логика колеса живёт в хуке
   const { rotation, spinning, result, resultIdx, spin } = usePicker(games);
 
   if (!user) {
@@ -50,14 +44,12 @@ export default function Picker() {
     );
   }
 
-  // сектора колеса рисуем через conic-gradient
   const gradient = `conic-gradient(${COLORS.map((c, i) => {
     const from = i * 60;
     const to = (i + 1) * 60;
     return `${c} ${from}deg ${to}deg`;
   }).join(", ")})`;
 
-  // затемнение всех секторов, кроме выпавшего (когда колесо остановилось)
   const dim = (winner: number | null) =>
     `conic-gradient(${COLORS.map((_, i) => {
       const c =
@@ -72,16 +64,13 @@ export default function Picker() {
       <h1 className="text-4xl font-black tracking-tight">Слепой пикер</h1>
       <p className="text-muted mt-2">Крутите колесо — и спор окончен</p>
 
-      {/* колесо */}
       <div className="relative w-80 h-80 mx-auto mt-10">
-        {/* указатель сверху */}
         <div
           className="absolute -top-4 left-1/2 -translate-x-1/2 z-20 w-0 h-0
                      border-l-[13px] border-r-[13px] border-t-[22px]
                      border-l-transparent border-r-transparent border-t-accent drop-shadow"
         />
 
-        {/* вращающийся круг */}
         <div
           className="w-full h-full rounded-full border-[4px] border-white relative shadow-[0_0_0_3px_#141414,10px_10px_0_0_rgba(20,20,20,0.12)]"
           style={{
@@ -90,7 +79,6 @@ export default function Picker() {
             transition: "transform 3s cubic-bezier(0.2, 0.8, 0.2, 1)",
           }}
         >
-          {/* затемнение невыигравших секторов после остановки */}
           {resultIdx !== null && !spinning && (
             <div
               className="absolute inset-0 rounded-full pointer-events-none"
@@ -99,7 +87,6 @@ export default function Picker() {
           )}
         </div>
 
-        {/* центральная кнопка «крутить» */}
         <button
           onClick={spin}
           disabled={spinning}
@@ -114,7 +101,6 @@ export default function Picker() {
         </button>
       </div>
 
-      {/* результат розыгрыша */}
       {result ? (
         <div className="card max-w-[700px] mx-auto mt-8 p-6 sm:p-7 flex items-center gap-6 text-left">
           <img

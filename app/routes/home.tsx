@@ -1,4 +1,3 @@
-
 import { Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/home";
 import { loadGames } from "~/db.server";
@@ -26,7 +25,6 @@ export default function Home() {
 
   return (
     <div className="container mx-auto px-4 py-12">
-      {/* приветственный блок */}
       <h1 className="text-5xl font-black tracking-tight">Во что играем сегодня?</h1>
       <p className="text-muted mt-3 max-w-xl">
         Поможем выбрать версию «Манчкина» под вашу компанию за минуту — без
@@ -48,7 +46,6 @@ export default function Home() {
         </Link>
       </div>
 
-      {/* короткая статистика */}
       <div className="grid grid-cols-3 gap-5 mt-10 max-w-2xl">
         {[
           [`${games.length} версий`, "в каталоге"],
@@ -65,7 +62,6 @@ export default function Home() {
         ))}
       </div>
 
-      {/* популярные версии */}
       <div className="flex items-end justify-between mt-12 mb-5">
         <h2 className="text-xl font-bold">Популярное у компаний</h2>
         <Link to="/catalog" className="text-sm font-bold underline decoration-2 underline-offset-2">

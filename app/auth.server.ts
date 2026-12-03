@@ -1,4 +1,3 @@
-// Серверная часть авторизации (файл .server — работает только на сервере).
 import { createCookieSessionStorage, redirect } from "react-router";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -6,12 +5,14 @@ import path from "node:path";
 import { supabaseEnabled, getAuthClient } from "~/supabase.server";
 
 const USERS_FILE = path.resolve("db/users.json");
+
 interface StoredUser {
   nickname: string;
   email: string;
   passwordHash: string;
   createdAt: string;
 }
+
 function readUsers(): StoredUser[] {
   if (!existsSync(USERS_FILE)) return [];
   return JSON.parse(readFileSync(USERS_FILE, "utf-8")) as StoredUser[];
@@ -32,7 +33,6 @@ async function sbCreateUser(nickname: string, email: string, passwordHash: strin
   const { error } = await getAuthClient()
     .from("users")
     .insert({ nickname, email, password_hash: passwordHash });
-  // уникальный индекс по email даёт код 23505
   if (error?.code === "23505") return "Этот email уже зарегистрирован";
   if (error) return "Не удалось создать аккаунт: " + error.message;
   return null;
@@ -55,7 +55,7 @@ const SESSION_SECRET = process.env.SESSION_SECRET ?? "munchkin-picker-2026";
 const storage = createCookieSessionStorage({
   cookie: {
     name: "mp_session",
-    httpOnly: true, 
+    httpOnly: true, // cookie недоступна из JS в браузере
     path: "/",
     sameSite: "lax",
     maxAge: 60 * 60 * 24 * 30, // запомнить на 30 дней
@@ -64,10 +64,11 @@ const storage = createCookieSessionStorage({
 });
 
 export interface SessionUser {
-  id: number; // id в таблице users
+  id: number;
   nickname: string;
   email: string;
 }
+
 export async function getUser(request: Request): Promise<SessionUser | null> {
   const session = await storage.getSession(request.headers.get("Cookie"));
   const email = session.get("email") as string | undefined;
@@ -83,7 +84,7 @@ export async function getUser(request: Request): Promise<SessionUser | null> {
       if (error) throw new Error(error.message);
       return data
         ? { id: data.id, nickname: data.nickname, email }
-        : null; // аккаунт удалён из базы — считаем гостем
+        : null;
     } catch (e) {
       console.warn(
         `[БД] Supabase: не удалось прочитать пользователя (${(e as Error).message}) — проверка по локальному файлу`,

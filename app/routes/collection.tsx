@@ -1,6 +1,3 @@
-// Коллекция пользователя: какие версии есть, какие у друзей,
-// заметки о состоянии коробок и личные оценки.
-
 import { useState } from "react";
 import { Link, Form, useActionData, useLoaderData, useNavigation } from "react-router";
 import type { Route } from "./+types/collection";
@@ -21,8 +18,6 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-// данные страницы зависят от пользователя: гость видит предложение войти,
-// вошедший — свою коллекцию из базы (или резерва)
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUser(request);
   if (!user) {
@@ -41,7 +36,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     const game = games.find((g) => g.slug === c.slug);
     return game ? [{ ...c, game }] : [];
   });
-  // версии, которых ещё нет в коллекции — их предлагаем добавить
   const taken = new Set(rows.map((r) => r.slug));
   const missing = games
     .filter((g) => !taken.has(g.slug))
@@ -50,7 +44,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   return { user, rows, total: games.length, missing };
 }
 
-// добавление и удаление версии в коллекции: пишет в collection_items
 export async function action({ request }: Route.ActionArgs) {
   const user = await getUser(request);
   if (!user) return { ok: false, error: "Сначала войдите в аккаунт", message: null };
@@ -78,18 +71,13 @@ export default function Collection() {
   const result = useActionData<typeof action>();
   const navigation = useNavigation();
   const busy = navigation.state === "submitting";
-  // фильтр списка по статусу («все» или конкретный статус)
   const [statusFilter, setStatusFilter] = useState<string>("все");
 
-  // незарегистрированному чужая коллекция не показывается
   if (!user) return <PrivateGate what="Моя коллекция" />;
 
-  // «есть дома» — реально собранные версии; процент считается от них,
-  // чтобы надпись и полоса показывали одно и то же
   const have = rows.filter((r) => r.ok).length;
   const percent = total > 0 ? Math.round((have / total) * 100) : 0;
 
-  // фильтр списка по статусу (в таблице показываются только выбранные)
   const visibleRows =
     statusFilter === "все"
       ? rows
@@ -107,7 +95,6 @@ export default function Collection() {
         </p>
       </div>
 
-      {/* добавление версии прямо на странице коллекции */}
       <section className="card mt-6 p-5">
         <p className="text-[10px] font-bold text-muted">ДОБАВИТЬ ВЕРСИЮ В КОЛЛЕКЦИЮ</p>
         {missing.length === 0 ? (
@@ -170,7 +157,6 @@ export default function Collection() {
         )}
       </section>
 
-      {/* фильтр по статусу */}
       <div className="flex flex-wrap items-center gap-2 mt-6">
         <span className="text-xs font-bold text-muted mr-1">ПОКАЗАТЬ:</span>
         {[
@@ -193,7 +179,6 @@ export default function Collection() {
         ))}
       </div>
 
-      {/* таблица коллекции */}
       <div className="card mt-4 overflow-hidden">
         <table className="w-full text-sm">
           <thead>
@@ -259,7 +244,6 @@ export default function Collection() {
         </table>
       </div>
 
-      {/* прогресс сбора версий */}
       <div className="card p-5 mt-6">
         <div className="flex items-center justify-between text-sm">
           <span className="font-bold">В коллекции {have} из {total} версий</span>

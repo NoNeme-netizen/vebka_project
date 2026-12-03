@@ -1,6 +1,3 @@
-// Данные коллекции и друзей (имитация таблиц collection_items,
-// friendships из БД). Используются на страницах «Коллекция» и «Друзья».
-
 import type { CollectionItem, Friend, FriendCandidate } from "~/types";
 
 export const collection: CollectionItem[] = [
@@ -43,8 +40,6 @@ export const friends: Friend[] = [
   { id: 6, initials: "ЛТ", color: "#B85C38", name: "Лёша Т.", status: "онлайн · смотрит каталог", canInvite: true },
 ];
 
-// Игроки, которых можно добавить в друзья в резервном режиме
-// (когда Supabase не подключён). В базе этот список — таблица users.
 export const candidates: FriendCandidate[] = [
   { id: 11, initials: "РШ", color: "#8C6A8C", name: "Рома Ш.", status: "онлайн · 3 общих друга" },
   { id: 12, initials: "АГ", color: "#4A7E8C", name: "Алина Г.", status: "была вчера" },

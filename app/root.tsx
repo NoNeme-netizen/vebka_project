@@ -12,16 +12,14 @@ import type { Route } from "./+types/root";
 import { getUser } from "~/auth.server";
 import "./app.css";
 
-import Header from "~/components/Header"; // шапка сайта
-import Footer from "~/components/Footer"; // подвал сайта
+import Header from "~/components/Header";
+import Footer from "~/components/Footer";
 
-// Корневой layout: обёртка всех страниц приложения.
 export async function loader({ request }: Route.LoaderArgs) {
   return { user: await getUser(request) };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  // данные корневого загрузчика (undefined — например, страница ошибки)
   const data = useRouteLoaderData<typeof loader>("root");
   const user = data?.user ?? null;
 
