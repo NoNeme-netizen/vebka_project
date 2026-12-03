@@ -78,13 +78,18 @@ export default function Collection() {
   const result = useActionData<typeof action>();
   const navigation = useNavigation();
   const busy = navigation.state === "submitting";
+  // фильтр списка по статусу («все» или конкретный статус)
   const [statusFilter, setStatusFilter] = useState<string>("все");
 
+  // незарегистрированному чужая коллекция не показывается
   if (!user) return <PrivateGate what="Моя коллекция" />;
 
+  // «есть дома» — реально собранные версии; процент считается от них,
+  // чтобы надпись и полоса показывали одно и то же
   const have = rows.filter((r) => r.ok).length;
   const percent = total > 0 ? Math.round((have / total) * 100) : 0;
 
+  // фильтр списка по статусу (в таблице показываются только выбранные)
   const visibleRows =
     statusFilter === "все"
       ? rows
@@ -95,19 +100,11 @@ export default function Collection() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-4xl font-black tracking-tight">Моя коллекция</h1>
-          <p className="text-muted text-sm mt-1">
-            Отмечайте версии, которые есть у вас, — и не ройтесь в коробках перед игрой.
-          </p>
-        </div>
-        <Link
-          to="/catalog"
-          className="btn-hard bg-accent px-5 h-10 text-sm"
-        >
-          Добавить версию
-        </Link>
+      <div>
+        <h1 className="text-4xl font-black tracking-tight">Моя коллекция</h1>
+        <p className="text-muted text-sm mt-1">
+          Отмечайте версии, которые есть у вас, — и не ройтесь в коробках перед игрой.
+        </p>
       </div>
 
       {/* добавление версии прямо на странице коллекции */}
